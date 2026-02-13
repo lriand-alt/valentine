@@ -8,7 +8,11 @@ export default function Home() {
   const [hasEscaped, setHasEscaped] = useState(false);
   const [noBtnText, setNoBtnText] = useState("NO... 😔");
   const [isMobile, setIsMobile] = useState(false);
+  const [showModal, setShowModal] = useState(false);
   const noBtnRef = useRef<HTMLButtonElement>(null);
+
+  // Heart emojis for the animation
+  const heartEmojis = ['💕', '💖', '💗', '💓', '💞', '💘', '❤️', '🧡', '💛', '💚', '💙', '💜', '🤎', '🖤', '🤍'];
 
   // Detect if device is mobile/tablet
   useEffect(() => {
@@ -86,7 +90,7 @@ export default function Home() {
         <div className="flex flex-row gap-10 mt-6 relative w-full justify-center min-h-24">
           <button
             className="flex gap-4 items-center justify-center flex-1 bg-pink-300 hover:bg-pink-400 text-gray-900 font-bold py-6 px-10 w-full rounded-3xl text-xl sm:text-3xl shadow-lg hover:shadow-2xl transition-all duration-300 ease-out cursor-pointer hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-transparent uppercase"
-            onClick={() => alert('Yay! 💖')}
+            onClick={() => setShowModal(true)}
           >
             YES! 💕
           </button>
@@ -99,15 +103,104 @@ export default function Home() {
             onClick={(e) => { 
               e.preventDefault(); 
               setNoBtnText('Of course!'); 
-              setTimeout(() => alert('Yay! 💖'), 100);
+              setTimeout(() => setShowModal(true), 100);
             }}
           >
             {noBtnText}
           </button>
         </div>
       </main>
+      
+      {/* Modal Overlay */}
+      {showModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[100]" onClick={() => setShowModal(false)}>
+          {/* Flying hearts animation */}
+          <div className="fixed inset-0 w-screen h-screen overflow-hidden pointer-events-none">
+            {Array.from({ length: 50 }).map((_, i) => {
+              const emoji = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+              
+              // Randomly choose a corner or edge to start from
+              const position = Math.floor(Math.random() * 4);
+              let startX, startY, endX, endY;
+              
+              if (position === 0) {
+                // Bottom to top
+                startX = Math.random() * 100;
+                startY = 110;
+                endX = startX + (Math.random() - 0.5) * 50;
+                endY = -10;
+              } else if (position === 1) {
+                // Top to bottom
+                startX = Math.random() * 100;
+                startY = -10;
+                endX = startX + (Math.random() - 0.5) * 50;
+                endY = 110;
+              } else if (position === 2) {
+                // Left to right
+                startX = -10;
+                startY = Math.random() * 100;
+                endX = 110;
+                endY = startY + (Math.random() - 0.5) * 50;
+              } else {
+                // Right to left
+                startX = 110;
+                startY = Math.random() * 100;
+                endX = -10;
+                endY = startY + (Math.random() - 0.5) * 50;
+              }
+              
+              const duration = 1.5 + Math.random() * 1.5;
+              const moveX = endX - startX;
+              const moveY = endY - startY;
+              
+              return (
+                <div
+                  key={i}
+                  className="absolute text-4xl sm:text-6xl"
+                  style={{
+                    left: `${startX}%`,
+                    top: `${startY}%`,
+                    animation: `floatAcross ${duration}s linear infinite`,
+                    '--moveX': `${moveX}vw`,
+                    '--moveY': `${moveY}vh`,
+                  } as React.CSSProperties & { '--moveX': string; '--moveY': string }}
+                >
+                  {emoji}
+                </div>
+              );
+            })}
+          </div>
+          
+          {/* Center text */}
+          <div className="relative bg-white rounded-3xl shadow-2xl p-16 text-center">
+            <h2 className="text-6xl sm:text-8xl font-bold text-pink-500 font-['Dancing_Script',cursive] animate-bounce">
+              Yaaaay!!!
+            </h2>
+          </div>
+        </div>
+      )}
+      
       {/* Google Fonts for romantic heading */}
       <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap" rel="stylesheet" />
+      
+      <style jsx>{`
+        @keyframes floatAcross {
+          0% {
+            transform: translate(0, 0) rotate(0deg);
+            opacity: 0;
+          }
+          10% {
+            opacity: 1;
+          }
+          90% {
+            opacity: 1;
+          }
+          100% {
+            transform: translate(var(--moveX), var(--moveY)) rotate(360deg);
+            opacity: 0;
+          }
+        }
+      `}</style>
     </div>
   );
 }
