@@ -1,17 +1,28 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 
 export default function Home() {
   const [noBtnPos, setNoBtnPos] = useState({ top: 0, left: 0 });
   const [hasEscaped, setHasEscaped] = useState(false);
   const [noBtnText, setNoBtnText] = useState("NO... 😔");
+  const [isMobile, setIsMobile] = useState(false);
   const noBtnRef = useRef<HTMLButtonElement>(null);
+
+  // Detect if device is mobile/tablet
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile('ontouchstart' in window && window.innerWidth <= 1024);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   // Move the "No" button to a random position far from the cursor
   const escapeNo = (e?: React.MouseEvent) => {
-    if (!noBtnRef.current) return;
+    if (!noBtnRef.current || isMobile) return;
     setHasEscaped(true);
     
     // Get viewport dimensions
@@ -59,7 +70,7 @@ export default function Home() {
         ))}
       </div>
       <main
-        className="flex flex-col items-center justify-center w-full max-w-lg gap-10 p-10 relative rounded-3xl shadow-2xl bg-white/10 backdrop-blur-xl"
+        className="flex flex-col items-center justify-center w-full max-w-lg gap-10 p-10 relative md:rounded-3xl md:shadow-2xl md:bg-white/10 md:backdrop-blur-xl"
       >
         <Image
           src="/valentine-2026.svg"
@@ -67,23 +78,24 @@ export default function Home() {
           width={280}
           height={280}
           priority
+          className="w-48 h-48 sm:w-[280px] sm:h-[280px]"
         />
         <h1 className="text-4xl sm:text-6xl font-bold text-white text-center mb-2 tracking-tight drop-shadow-2xl font-['Dancing_Script',cursive]">
           Will you be my valentine?
         </h1>
         <div className="flex flex-row gap-10 mt-6 relative w-full justify-center min-h-24">
           <button
-            className="flex gap-4 items-center justify-center flex-1 bg-pink-300 hover:bg-pink-400 text-gray-900 font-bold py-6 px-10 w-full rounded-3xl text-3xl shadow-lg hover:shadow-2xl transition-all duration-300 ease-out cursor-pointer hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-transparent uppercase"
+            className="flex gap-4 items-center justify-center flex-1 bg-pink-300 hover:bg-pink-400 text-gray-900 font-bold py-6 px-10 w-full rounded-3xl text-xl sm:text-3xl shadow-lg hover:shadow-2xl transition-all duration-300 ease-out cursor-pointer hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-transparent uppercase"
             onClick={() => alert('Yay! 💖')}
           >
             YES! 💕
           </button>
           <button
             ref={noBtnRef}
-            className={`flex gap-4 items-center justify-center flex-1 bg-white hover:bg-gray-100 text-gray-900 font-bold py-6 px-10 w-auto max-w-xs rounded-3xl text-3xl shadow-lg hover:shadow-2xl transition-all duration-200 ease-out cursor-pointer hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-transparent uppercase z-50 ${hasEscaped ? 'fixed' : 'static'}`}
+            className={`flex gap-4 items-center justify-center flex-1 bg-white hover:bg-gray-100 text-gray-900 font-bold py-6 px-10 w-auto max-w-xs rounded-3xl text-xl sm:text-3xl shadow-lg hover:shadow-2xl transition-all duration-200 ease-out cursor-pointer hover:scale-105 active:scale-95 focus:outline-none focus:ring-2 focus:ring-pink-400 focus:ring-offset-2 focus:ring-offset-transparent uppercase z-50 ${hasEscaped ? 'fixed' : 'static'}`}
             style={hasEscaped ? { top: `${noBtnPos.top}px`, left: `${noBtnPos.left}px` } : undefined}
-            onMouseEnter={(e) => escapeNo(e)}
-            onMouseMove={(e) => escapeNo(e)}
+            onMouseEnter={(e) => !isMobile && escapeNo(e)}
+            onMouseMove={(e) => !isMobile && escapeNo(e)}
             onClick={(e) => { 
               e.preventDefault(); 
               setNoBtnText('Of course!'); 
